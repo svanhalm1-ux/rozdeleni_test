@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testové příklady – rozdělení</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: klidný zkušební arch, věcný jako jízdní řád; žádné ozdoby
+   IDEA: písemka z Řízení rizik II – zadání, dva kroky (poznej rozdělení, spočítej), klíč
+   PICTURE: pět tlačítek rozdělení s malými tvary hustoty; trenažér je hned nahoře
+   COLOUR and TYPE: tmavě zelený pruh #00463c, bílá, světlá limetková, korálová pro chybu; Inter Tight 700 + Inter
+   LAYOUT: pruh s názvem a přepínačem, pod ním jeden sloupec do 880 px, vzorce v rozbalovacích blocích */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1411);--ink:light-dark(#122019,#e7efe9);--muted:light-dark(#4f6159,#9fb2a8);
+--line:light-dark(#d9e3de,#22332b);--card:light-dark(#f5f8f6,#121d18);--band:#00463c;--lime:#e6f5c8;
+--coral:light-dark(#d4452f,#ff8a76);--ok:light-dark(#1d7a45,#8be0a6);--acc:light-dark(#00463c,#9fe0b6);
+--okbg:light-dark(#e3f4e9,#163626);--nobg:light-dark(#fbe7e3,#3a1d18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+.band{background:var(--band);color:#fff;padding:clamp(26px,4vw,52px) max(5vw,16px) 0}
+.band .in,.main{max-width:880px;margin:0 auto}
+.band h1{font-size:clamp(30px,5vw,46px)}
+.band p{color:var(--lime);margin:10px 0 22px;max-width:62ch}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs a{color:var(--lime);text-decoration:none;padding:12px 18px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+.tabs a.on{background:var(--bg);color:var(--ink)}
+.tabs a:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+.main{padding:28px max(4vw,16px) 70px}
+.note{font-size:13px;color:var(--muted);margin:0 0 18px}
+details{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;background:var(--card)}
+summary{cursor:pointer;padding:12px 16px;font-weight:600;min-height:44px}
+details .body{padding:0 18px 14px;font-size:15px}
+details ol,details ul{margin:4px 0;padding-left:20px}details li{margin:4px 0}
+.card{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);margin:18px 0;background:var(--bg)}
+.card h2{font-size:22px;margin-bottom:6px}
+.kicker{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.ctx{font-size:16.5px;margin:8px 0 12px}
+.step{font-weight:600;margin:16px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.opt{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer;text-align:left}
+.opt svg{flex:none;width:40px;height:24px;color:var(--acc)}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.opt.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.opt.correct{background:var(--okbg);border-color:var(--ok)}.opt.wrong{background:var(--nobg);border-color:var(--coral)}
+.opt:disabled{cursor:default}
+.why,.sol{border-left:3px solid var(--acc);padding:8px 14px;margin:12px 0;background:var(--card);border-radius:0 10px 10px 0;font-size:15px}
+.sol .xl{color:var(--muted);font-size:13.5px;margin-top:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+input[type=text],select{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+input[type=text]{width:210px;font-variant-numeric:tabular-nums}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--acc);background:var(--bg);color:var(--acc);cursor:pointer}
+.btn.pri{background:var(--band);border-color:var(--band);color:#fff}
+.fb{min-height:22px;margin-top:8px;font-weight:500}.fb.ok{color:var(--ok)}.fb.no{color:var(--coral)}
+.score{font-size:14px;color:var(--muted);margin-top:14px}
+.model{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px}
+.item{border-top:1px solid var(--line);padding:20px 0 8px}
+.item:first-of-type{border-top:0}
+.item h3{font-size:18px;margin-bottom:4px}
+.pts{float:right;font-weight:600;font-size:14px;white-space:nowrap}
+.sum{font-family:"Inter Tight",sans-serif;font-size:clamp(28px,5vw,40px);font-weight:700}
+.nw{white-space:nowrap}
+table.f{border-collapse:collapse;width:100%;font-size:14.5px;margin:6px 0}
+table.f td{border-top:1px solid var(--line);padding:6px 8px;vertical-align:top}
+table.f td:first-child{white-space:nowrap;font-weight:600;width:1%}
+[hidden]{display:none!important}
+@media(max-width:600px){.opts{grid-template-columns:1fr 1fr}input[type=text]{width:100%}.row .btn{flex:1}table.f td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>Poznej rozdělení a spočítej</h1>
+<p>Testové příklady k Řízení rizik II: binomické, Poissonovo, exponenciální, rovnoměrné a normální rozdělení na případech A–F z pracovních listů (témata 1, 3 a 5).</p>
+<nav class="tabs"><a href="#trenazer" id="t-tr">Trenažér</a><a href="#test" id="t-te">Test</a></nav>
+</div></header>
+<main class="main">
+<p class="note">Všechna čísla jsou fiktivní, stejně jako v datových kartách. Odpověď piš desetinnou čárkou (0,1729), v procentech (17,3 %) nebo zlomkem.</p>
+<details><summary>Tahák: jak poznat rozdělení</summary><div class="body"><ol>
+<li><b>Počítám, nebo měřím?</b> Počet je diskrétní, čas nebo částka spojitá veličina.</li>
+<li><b>Pevný počet n nezávislých pokusů se stejnou π?</b> Binomické Bi(n; π).</li>
+<li><b>Počet událostí za čas, znám jen průměr λ?</b> Poissonovo Po(λ).</li>
+<li><b>Čas do (první) události, konstantní intenzita, prvek nestárne?</b> Exponenciální Ex(λ).</li>
+<li><b>Znám jen dolní a horní mez a nic mezi nimi není pravděpodobnější?</b> Rovnoměrné U(a; b).</li>
+<li><b>Kolísání kolem průměru, symetrický zvon, mám μ a σ?</b> Normální N(μ; σ²).</li></ol></div></details>
+<details><summary>Vzorce (podle postupů výpočtu)</summary><div class="body"><table class="f">
+<tr><td>Poisson</td><td>P(X = k) = e<sup>−λ</sup>·λ<sup>k</sup>/k!; P(X ≥ 2) = 1 − e<sup>−λ</sup>(1 + λ); E(X) = D(X) = λ. Excel: POISSON.DIST(k; λ; 0/1)</td></tr>
+<tr><td>Binomické</td><td>P(X = k) = C(n, k)·π<sup>k</sup>(1 − π)<sup>n−k</sup>; P(X ≥ 1) = 1 − (1 − π)<sup>n</sup>; E(X) = nπ; D(X) = nπ(1 − π). Excel: BINOM.DIST(k; n; π; 0/1)</td></tr>
+<tr><td>Exponenciální</td><td>F(t) = 1 − e<sup>−λt</sup>; S(t) = R(t) = e<sup>−λt</sup>; E(T) = MTTF = 1/λ; medián = ln 2/λ. Excel: EXPON.DIST(t; λ; 1)</td></tr>
+<tr><td>Rovnoměrné</td><td>P(U ≤ x) = (x − a)/(b − a); E(U) = (a + b)/2</td></tr>
+<tr><td>Normální</td><td>z = (x − μ)/σ; P(X ≤ x) = Φ(z); P(X &gt; x) = 1 − Φ(z); kvantily z<sub>0,95</sub> = 1,6449, z<sub>0,99</sub> = 2,3263. Excel: NORM.S.DIST(z; 1)</td></tr>
+<tr><td>VaR</td><td>VaR<sub>α</sub> = z<sub>α</sub>·σ<sub>p</sub>·V; VaR(10 dní) = VaR(1 den)·√10</td></tr>
+<tr><td>Strom poruch</td><td>Q5 = 1 − (1 − Q1)(1 − Q2)(1 − Q3) (hradlo NEBO); Q_A = Q5·Q4 (hradlo A)</td></tr></table></div></details>
+
+<section id="v-tr">
+<div class="card" id="tr">
+<div class="chips"><label for="flt" class="kicker" style="margin:0">Typ příkladu</label><select id="flt"></select></div>
+<div class="kicker" id="tr-k"></div>
+<div class="ctx" id="tr-s"></div>
+<div class="step" id="tr-st1"></div>
+<div class="opts" id="tr-o"></div>
+<div class="fb" id="tr-fb"></div>
+<div class="why" id="tr-why" hidden></div>
+<div id="tr-calc" hidden>
+<div class="model" id="tr-m"></div>
+<div class="step" id="tr-q"></div>
+<div class="row"><input type="text" id="tr-in" autocomplete="off" placeholder="např. 0,1729" aria-label="Tvoje odpověď"><button class="btn pri" id="tr-chk">Zkontrolovat</button><button class="btn" id="tr-solb">Zobrazit řešení</button></div>
+<div class="fb" id="tr-cfb" aria-live="polite"></div>
+<div class="sol" id="tr-sol" hidden></div>
+</div>
+<div class="row" style="margin-top:18px"><button class="btn pri" id="tr-next">Další příklad</button></div>
+<div class="score"><span id="tr-sc"></span> <button class="btn" id="tr-rst" style="min-height:34px;padding:4px 12px;font-size:13px;margin-left:8px">Vynulovat</button></div>
+</div>
+</section>
+
+<section id="v-te" hidden>
+<div class="card">
+<h2>Test: 8 příkladů, 16 bodů</h2>
+<p style="margin:4px 0 0">U každého příkladu získáš 1 bod za správné rozdělení a 1 bod za výpočet. Každá varianta má svoje čísla, takže ji může vyučující zadat celé skupině.</p>
+<div class="row"><label for="seed" class="kicker" style="margin:0">Varianta č.</label><input type="text" id="seed" inputmode="numeric" style="width:120px"><button class="btn" id="te-load">Načíst variantu</button><button class="btn" id="te-new">Nová náhodná</button></div>
+<div id="te-res" hidden style="margin-top:18px"></div>
+</div>
+<div class="card" id="te-list"></div>
+<div class="row"><button class="btn pri" id="te-eval">Vyhodnotit test</button><button class="btn" id="te-key">Zobrazit klíč řešení</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const nf=(x,d)=>Number(x).toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fp=p=>nf(p,p<0.01?5:4);
+const f=x=>String(x).replace('.',',');
+const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;};
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+const LF=[0];for(let i=1;i<=400;i++)LF[i]=LF[i-1]+Math.log(i);
+const bpmf=(n,p,k)=>Math.exp(LF[n]-LF[k]-LF[n-k]+k*Math.log(p)+(n-k)*Math.log(1-p));
+const bcdf=(n,p,k)=>{let s=0;for(let i=0;i<=k;i++)s+=bpmf(n,p,i);return s;};
+const ppmf=(l,k)=>Math.exp(-l+k*Math.log(l)-LF[k]);
+const pcdf=(l,k)=>{let s=0;for(let i=0;i<=k;i++)s+=ppmf(l,i);return s;};
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const mkR=seed=>{const r=mul(seed);return{r,pick:a=>a[Math.floor(r()*a.length)],int:(a,b)=>a+Math.floor(r()*(b-a+1))};};
+
+const D={bin:'Binomické',pois:'Poissonovo',exp:'Exponenciální',unif:'Rovnoměrné',norm:'Normální'};
+const ICON={bin:'<svg viewBox="0 0 40 24"><g fill="currentColor"><rect x="3" y="17" width="4" height="6"/><rect x="9" y="10" width="4" height="13"/><rect x="15" y="4" width="4" height="19"/><rect x="21" y="5" width="4" height="18"/><rect x="27" y="11" width="4" height="12"/><rect x="33" y="18" width="4" height="5"/></g></svg>',
+pois:'<svg viewBox="0 0 40 24"><g fill="currentColor"><rect x="3" y="8" width="4" height="15"/><rect x="9" y="3" width="4" height="20"/><rect x="15" y="9" width="4" height="14"/><rect x="21" y="15" width="4" height="8"/><rect x="27" y="19" width="4" height="4"/><rect x="33" y="21" width="4" height="2"/></g></svg>',
+exp:'<svg viewBox="0 0 40 24"><path d="M3 2 C10 15 18 20 38 22" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+unif:'<svg viewBox="0 0 40 24"><path d="M2 22 H8 V8 H32 V22 H38" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+norm:'<svg viewBox="0 0 40 24"><path d="M2 22 C12 22 14 3 20 3 C26 3 28 22 38 22" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>'};
+
+const C=[
+{n:'Železný pas, a.s.',inc:'odstávky kvůli výpadku proudu',inc1:'výpadek proudu',prv:'pojistných ventilů',el:'chladicího čerpadla',lam:0.002,t:100,obn:'obnova dodávky proudu po odstávce',top:'přetlak reaktoru s únikem',e1:'selhání chladicího čerpadla',e2:['výpadek proudu bez zálohy',0.01],e3:['chybný senzor teploty',0.03],e4:['pojistný ventil selže',0.05],V:10},
+{n:'Nemocnice U svatého Munga',inc:'výpadky kartotéky pacientů',inc1:'výpadek kartotéky',prv:'rozvaděčů kouzelné energie',el:'hlavního přívodu energie',lam:0.0005,t:100,obn:'obnova kartotéky po výpadku',top:'operační sál bez napájení',e1:'výpadek hlavního přívodu energie',e2:['porucha rozvodu energie',0.01],e3:['chyba rozvaděče',0.02],e4:['záložní zdroj nenaběhne',0.06],V:8},
+{n:'Město Hobitín',inc:'kletby na radnici (kyberútoky)',inc1:'kyberútok na radnici',prv:'mobilních protipovodňových stěn',el:'čidel hladiny',lam:0.001,t:240,obn:'obnova e-služeb radnice po kyberútoku',top:'zaplavení čtvrti u Brandyvíny',e1:'selhání čidel hladiny',e2:['extrémní průtok po tání sněhu',0.04],e3:['ucpání propustku',0.02],e4:['bariéry jsou špatně osazeny',0.10],V:20},
+{n:'Teplárna Hora osudu',inc:'poruchy turbíny',inc1:'porucha turbíny',prv:'požárních uzávěrů zásobníku',el:'ložiska turbíny',lam:0.0008,t:500,obn:'oprava turbíny',top:'zastavení dodávky tepla',e1:'porucha ložiska turbíny',e2:['výpadek paliva',0.015],e3:['chyba řídicího systému',0.025],e4:['záložní zdroj tepla selže',0.04],V:15},
+{n:'Datové centrum Palantír',inc:'DDoS útoky Sauronova oka a další incidenty',inc1:'DDoS útok',prv:'baterií UPS',el:'chladicí jednotky',lam:0.0006,t:1000,obn:'obnova služby po útoku',top:'výpadek serverovny',e1:'selhání chladicí jednotky',e2:['porucha rozvaděče',0.01],e3:['chyba řízení chlazení',0.02],e4:['záložní chlazení nenaběhne',0.05],V:30},
+{n:'Kratochvilné kejkle',inc:'poruchy dopravníků (zakletý pás)',inc1:'porucha dopravníku',prv:'požárních klapek',el:'nabíječky vozíků',lam:0.0015,t:200,obn:'oprava dopravníku',top:'požár, který se rozšíří po skladu',e1:'zkrat v nabíječce vozíků',e2:['kouzlení bez povolení',0.015],e3:['samovznícení ohňostrojů',0.01],e4:['sprinklery nezasáhnou',0.08],V:5}];
+
+const G={
+pois:{t:'Incidenty za měsíc',g:R=>{const c=R.pick(C),l=R.pick([0.5,0.75,1,1.25,1.5,2,2.5,3]),e=Math.exp(-l),P1=l*e,P2=1-e-P1,sub=R.pick(['p0','p2','m12','le1']);
+ const s=`<b>${c.n}:</b> ${c.inc} přicházejí náhodně, nezávisle na sobě a v průměru ${f(l)} za měsíc. X je počet incidentů za měsíc.`;
+ const Q={p0:['Jaká je pravděpodobnost, že příští měsíc proběhne <b>bez jediného incidentu</b>?',e,`P(X = 0) = e<sup>−${f(l)}</sup> = <b>${fp(e)}</b>`],
+  p2:['Jaká je pravděpodobnost, že v měsíci budou <b>dva a více</b> incidentů?',P2,`P(0) = e<sup>−λ</sup> = ${fp(e)}; P(1) = λ·e<sup>−λ</sup> = ${fp(P1)}; P(X ≥ 2) = 1 − P(0) − P(1) = <b>${fp(P2)}</b>`],
+  m12:['V kolika měsících z dvanácti čekáte <b>dva a více</b> incidentů?',12*P2,`P(X ≥ 2) = 1 − e<sup>−λ</sup>(1 + λ) = ${fp(P2)}; za rok 12 · ${fp(P2)} = <b>${nf(12*P2,2)} měsíce</b>`,'n'],
+  le1:['Jaká je pravděpodobnost, že v měsíci bude <b>nejvýš jeden</b> incident?',e+P1,`P(X ≤ 1) = P(0) + P(1) = ${fp(e)} + ${fp(P1)} = <b>${fp(e+P1)}</b>`]}[sub];
+ return{s,v:'X (počet incidentů za měsíc)',d:'pois',m:`X ~ Po(λ = ${f(l)})`,why:'Počítáte události za pevný časový úsek a znáte jen jejich průměrnou četnost λ. Pevný počet pokusů tu není, incidenty se mohou objevit kdykoli. Proto Poissonovo rozdělení.',q:Q[0],ans:Q[1],kind:Q[3]||'p',sol:Q[2],xl:'Excel: =POISSON.DIST(k; λ; 0) pro P(X = k), s 1 místo 0 pro P(X ≤ k).'};}},
+bin:{t:'Kontrola prvků',g:R=>{const c=R.pick(C),n=R.pick([20,25,30,35,40,50,60]),p=R.pick([0.02,0.03,0.04,0.05]),q0=Math.pow(1-p,n),q1=n*p*Math.pow(1-p,n-1),sub=R.pick(['ge1','ex','dx','eq1','le1']);
+ const s=`<b>${c.n}:</b> při revizi technik zkontroluje ${n} ${c.prv}. Z dřívějších revizí víte, že každý kus je vadný s pravděpodobností π = ${f(p)}, nezávisle na ostatních. X je počet vadných kusů.`;
+ const Q={ge1:['Jaká je pravděpodobnost, že najde <b>aspoň jeden</b> vadný kus?',1-q0,`P(X ≥ 1) = 1 − (1 − π)<sup>n</sup> = 1 − ${f(1-p)}<sup>${n}</sup> = 1 − ${fp(q0)} = <b>${fp(1-q0)}</b>`],
+  ex:['Kolik vadných kusů najde <b>v průměru</b>, tedy E(X)?',n*p,`E(X) = n·π = ${n} · ${f(p)} = <b>${nf(n*p,2)}</b>`,'n'],
+  dx:['Jaký je <b>rozptyl D(X)</b> počtu vadných kusů?',n*p*(1-p),`D(X) = n·π·(1 − π) = ${n} · ${f(p)} · ${f(1-p)} = <b>${nf(n*p*(1-p),4)}</b>`,'n'],
+  eq1:['Jaká je pravděpodobnost, že najde <b>právě jeden</b> vadný kus?',q1,`P(X = 1) = C(${n}, 1)·π·(1 − π)<sup>${n-1}</sup> = ${n} · ${f(p)} · ${f(1-p)}<sup>${n-1}</sup> = <b>${fp(q1)}</b>`],
+  le1:['Jaká je pravděpodobnost, že najde <b>nejvýš jeden</b> vadný kus?',q0+q1,`P(X ≤ 1) = P(0) + P(1) = ${fp(q0)} + ${fp(q1)} = <b>${fp(q0+q1)}</b>`]}[sub];
+ return{s,v:'X (počet vadných z kontrolovaných)',d:'bin',m:`X ~ Bi(n = ${n}; π = ${f(p)})`,why:'Máte pevný počet n nezávislých pokusů (kontrolovaných kusů). Každý má jen dva výsledky, vadný nebo v pořádku, se stejnou pravděpodobností π. Proto binomické rozdělení.',q:Q[0],ans:Q[1],kind:Q[3]||'p',sol:Q[2],xl:'Excel: =BINOM.DIST(k; n; π; 0) pro P(X = k), s 1 místo 0 pro P(X ≤ k).'};}},
+back:{t:'Zpětný test VaR',g:R=>{const c=R.pick(C),x=R.int(3,8),sub=R.pick(['ge','ge','eq0','ex']),T=250,p=0.01;
+ const s=`<b>${c.n}</b> hlídá rezervní fond modelem VaR 99 %. Je-li model správný, ztráta překročí VaR v kterýkoli den s pravděpodobností p = 0,01, nezávisle na ostatních dnech. Zpětný test sleduje T = 250 obchodních dní; X je počet dní s překročením.`;
+ const ge=1-bcdf(T,p,x-1),gp=1-pcdf(2.5,x-1),e0=Math.pow(0.99,250);
+ const Q={ge:[`Skutečně bylo překročení ${x}. Jaká je pravděpodobnost, že i správný model dá <b>aspoň ${x}</b> překročení jen kvůli smůle?`,ge,`P(X ≥ ${x}) = 1 − P(X ≤ ${x-1}) = 1 − Σ<sub>k=0…${x-1}</sub> C(250, k)·0,01<sup>k</sup>·0,99<sup>250−k</sup> = <b>${fp(ge)}</b>. Poissonova aproximace s λ = T·p = 2,5 dá ${fp(gp)}, skoro totéž.`,'p',[{v:gp,msg:'Přijato: počítáno Poissonovou aproximací Po(2,5).'}]],
+  eq0:['Jaká je pravděpodobnost, že za 250 dní <b>nenastane ani jedno</b> překročení?',e0,`P(X = 0) = 0,99<sup>250</sup> = <b>${fp(e0)}</b>`,'p',[{v:Math.exp(-2.5),msg:'Přijato: počítáno Poissonovou aproximací e<sup>−2,5</sup>.'}]],
+  ex:['Kolik překročení model za 250 dní <b>slibuje v průměru</b>, tedy E(X)?',2.5,'E(X) = T·p = 250 · 0,01 = <b>2,5</b>','n']}[sub];
+ return{s,v:'X (počet překročení VaR za 250 dní)',d:'bin',dAlt:['pois'],m:'X ~ Bi(T = 250; p = 0,01)',why:'Pevný počet T = 250 dní a každý den buď překročení nastane, nebo ne, se stejnou pravděpodobností p. To je binomické rozdělení. Poissonovo Po(2,5) je jeho dobrá aproximace, protože n je velké a p malé.',q:Q[0],ans:Q[1],kind:Q[3],alts:Q[4],sol:Q[2],xl:{ge:`Excel: =1-BINOM.DIST(${x-1}; 250; 0,01; 1).`,eq0:'Excel: =BINOM.DIST(0; 250; 0,01; 0).',ex:'Střední hodnota binomického rozdělení je n·p.'}[sub]};}},
+exp:{t:'Doba do poruchy',g:R=>{const c=R.pick(C),viaM=R.r()<0.4,M=R.pick([400,500,800,1000,1250,2000]),l=viaM?1/M:R.pick([0.0005,0.0008,0.001,0.0015,0.002,0.0025]),t=R.pick([100,200,240,300,500,1000]),F=1-Math.exp(-l*t),sub=R.pick(viaM?['F','S','mem']:['F','S','ET','med','mem']);
+ const par=viaM?`střední doba do poruchy (MTTF) je ${nf(M,0)} h`:`intenzita poruch je konstantní, λ = ${f(l)} za hodinu`;
+ const s=`<b>${c.n}:</b> T je doba do poruchy ${c.el} v hodinách. Prvek nestárne, ${par}.`;
+ const L=viaM?`λ = 1/MTTF = 1/${M} = ${f(+(l).toPrecision(3))} h<sup>−1</sup>; `:'';
+ const Q={F:[`Jaká je pravděpodobnost, že porucha nastane <b>během ${t} h</b>, tedy F(${t})?`,F,`${L}F(${t}) = 1 − e<sup>−λ·t</sup> = 1 − e<sup>−${nf(l*t,3)}</sup> = <b>${fp(F)}</b>`],
+  S:[`Jaká je pravděpodobnost, že prvek vydrží <b>${t} h bez poruchy</b>, tedy S(${t})?`,1-F,`${L}S(${t}) = e<sup>−λ·t</sup> = e<sup>−${nf(l*t,3)}</sup> = <b>${fp(1-F)}</b>`],
+  ET:['Jaká je <b>střední doba do poruchy</b> E(T) v hodinách?',1/l,`E(T) = 1/λ = 1/${f(l)} = <b>${nf(1/l,0)} h</b>`,'n'],
+  med:['Za kolik hodin selže <b>polovina</b> takových prvků (medián doby do poruchy)?',Math.LN2/l,`Z rovnice F(t) = 0,5: t = ln 2/λ = 0,6931/${f(l)} = <b>${nf(Math.LN2/l,1)} h</b> (méně než E(T), rozdělení je zešikmené doprava)`,'n'],
+  mem:[`Prvek už běží 300 h bez poruchy. Jaká je pravděpodobnost, že vydrží <b>ještě dalších ${t} h</b>?`,1-F,`Exponenciální rozdělení „nemá paměť“: P(T &gt; 300 + ${t} | T &gt; 300) = S(${t}) = e<sup>−${nf(l*t,3)}</sup> = <b>${fp(1-F)}</b>. Odpracovaných 300 h nehraje roli.`]}[sub];
+ return{s,v:'T (doba do poruchy)',d:'exp',m:`T ~ Ex(λ = ${f(+l.toPrecision(3))} h<sup>−1</sup>)`,why:'Měříte spojitou dobu do první poruchy a intenzita poruch je konstantní (prvek nestárne). Proto exponenciální rozdělení. Při stárnutí nebo časných poruchách by se hodilo Weibullovo.',q:Q[0],ans:Q[1],kind:Q[3]||'p',sol:Q[2],xl:'Excel: =EXPON.DIST(t; λ; 1) dá F(t).'};}},
+wait:{t:'Čekání na další incident',g:R=>{const c=R.pick(C),l=R.pick([0.5,1,1.5,2,3]),d=R.pick([5,7,10,14,20]),r=l/30,sub=R.pick(['gt','lt','et']),Sd=Math.exp(-r*d);
+ const s=`<b>${c.n}:</b> ${c.inc} přicházejí v průměru ${f(l)} za měsíc (30 dní), nezávisle na sobě. Právě jeden incident skončil. T je doba ve dnech do dalšího incidentu.`;
+ const Q={gt:[`Jaká je pravděpodobnost, že do dalšího incidentu uplyne <b>víc než ${d} dní</b>?`,Sd,`λ = ${f(l)}/30 = ${nf(r,4)} za den; P(T &gt; ${d}) = e<sup>−λ·${d}</sup> = e<sup>−${nf(r*d,3)}</sup> = <b>${fp(Sd)}</b>`],
+  lt:[`Jaká je pravděpodobnost, že další incident přijde <b>do ${d} dní</b>?`,1-Sd,`λ = ${f(l)}/30 = ${nf(r,4)} za den; P(T ≤ ${d}) = 1 − e<sup>−${nf(r*d,3)}</sup> = <b>${fp(1-Sd)}</b>`],
+  et:['Kolik dní se <b>v průměru</b> čeká na další incident?',30/l,`E(T) = 1/λ = 30/${f(l)} = <b>${nf(30/l,1)} dne</b>`,'n']}[sub];
+ return{s,v:'T (doba do dalšího incidentu)',d:'exp',dAlt:['pois'],m:`T ~ Ex(λ = ${nf(r,4)} za den)`,why:'Ptáte se na spojitou dobu čekání do další události. Když počet incidentů za čas sleduje Poissonovo rozdělení, má doba mezi nimi exponenciální rozdělení. Stejné číslo dá i Poisson: P(žádný incident za d dní) = e<sup>−λd</sup>, jsou to dvě strany téhož procesu.',q:Q[0],ans:Q[1],kind:Q[3]||'p',sol:Q[2],xl:'Excel: =EXPON.DIST(d; λ; 1) dá P(T ≤ d).'};}},
+unif:{t:'Doba obnovy',g:R=>{const c=R.pick(C),[a,b]=R.pick([[2,10],[1,5],[4,12],[1,7],[0.5,4.5],[1,6],[2,8],[3,9]]),x=R.int(Math.ceil(a)+1,Math.floor(b)-1),y=Math.min(b,x+R.int(1,3)),w=b-a,sub=R.pick(['le','gt','bw','me','q']);
+ const s=`<b>${c.n}:</b> ${c.obn} trvá podle techniků nejméně ${f(a)} h a nejvýš ${f(b)} h. Bližší údaje nemají, každá doba v tomto rozmezí je stejně možná. U je doba obnovy v hodinách.`;
+ const Q={le:[`Jaká je pravděpodobnost, že obnova skončí <b>do ${x} h</b>?`,(x-a)/w,`P(U ≤ ${x}) = (x − a)/(b − a) = (${x} − ${f(a)})/(${f(b)} − ${f(a)}) = <b>${fp((x-a)/w)}</b>`],
+  gt:[`Jaká je pravděpodobnost, že obnova potrvá <b>déle než ${x} h</b>?`,(b-x)/w,`P(U &gt; ${x}) = (b − x)/(b − a) = (${f(b)} − ${x})/${f(w)} = <b>${fp((b-x)/w)}</b>`],
+  bw:[`Jaká je pravděpodobnost, že obnova potrvá <b>${x} až ${y} h</b>?`,(y-x)/w,`P(${x} ≤ U ≤ ${y}) = (${y} − ${x})/(${f(b)} − ${f(a)}) = <b>${fp((y-x)/w)}</b>`],
+  me:['Jak dlouho obnova trvá <b>v průměru</b> (v hodinách)?',(a+b)/2,`E(U) = (a + b)/2 = (${f(a)} + ${f(b)})/2 = <b>${nf((a+b)/2,2)} h</b>`,'n'],
+  q:['Do kolika hodin skončí <b>90 %</b> obnov?',a+0.9*w,`Z rovnice (x − a)/(b − a) = 0,9: x = a + 0,9·(b − a) = ${f(a)} + 0,9 · ${f(w)} = <b>${nf(a+0.9*w,2)} h</b>`,'n']}[sub];
+ return{s,v:'U (doba obnovy)',d:'unif',m:`U ~ U(a = ${f(a)}; b = ${f(b)})`,why:'Znáte jen dolní a horní mez a žádná hodnota mezi nimi není pravděpodobnější než jiná. Proto rovnoměrné rozdělení. Skutečné doby oprav mívají spíš pravý chvost.',q:Q[0],ans:Q[1],kind:Q[3]||'p',sol:Q[2],xl:'Bez Excelu, stačí poměr délek intervalů.'};}},
+norm:{t:'Škoda z incidentu',g:R=>{const c=R.pick(C),mu=R.pick([300,400,500,600,800]),sg=R.pick([100,120,150,200]),dd=R.pick([100,150,200,250,300]),x=mu+dd,lo=mu-R.pick([100,150,200]),sub=R.pick(['gt','lt','bw','q95']);
+ const z=dd/sg,zl=(lo-mu)/sg;
+ const s=`<b>${c.n}:</b> škoda z jednoho incidentu (${c.inc1}) kolísá kolem průměru μ = ${mu} tis. Kč se směrodatnou odchylkou σ = ${sg} tis. Kč. Histogram škod je symetrický a zvonovitý. X je škoda v tis. Kč.`;
+ const Q={gt:[`Jaká je pravděpodobnost, že škoda <b>přesáhne ${x} tis. Kč</b>?`,1-Phi(z),`z = (${x} − ${mu})/${sg} = ${nf(z,2)}; P(X &gt; ${x}) = 1 − Φ(${nf(z,2)}) = 1 − ${nf(Phi(z),4)} = <b>${fp(1-Phi(z))}</b>`],
+  lt:[`Jaká je pravděpodobnost, že škoda bude <b>nižší než ${lo} tis. Kč</b>?`,Phi(zl),`z = (${lo} − ${mu})/${sg} = ${nf(zl,2)}; P(X &lt; ${lo}) = Φ(${nf(zl,2)}) = 1 − Φ(${nf(-zl,2)}) = <b>${fp(Phi(zl))}</b>`],
+  bw:[`Jaká je pravděpodobnost, že škoda bude <b>mezi ${lo} a ${x} tis. Kč</b>?`,Phi(z)-Phi(zl),`z<sub>1</sub> = ${nf(zl,2)}, z<sub>2</sub> = ${nf(z,2)}; P = Φ(${nf(z,2)}) − Φ(${nf(zl,2)}) = ${nf(Phi(z),4)} − ${nf(Phi(zl),4)} = <b>${fp(Phi(z)-Phi(zl))}</b>`],
+  q95:['Jakou škodu (v tis. Kč) překročí jen <b>5 %</b> incidentů?',mu+1.6449*sg,`x<sub>0,95</sub> = μ + z<sub>0,95</sub>·σ = ${mu} + 1,6449 · ${sg} = <b>${nf(mu+1.6449*sg,1)} tis. Kč</b>`,'n']}[sub];
+ return{s,v:'X (škoda z jednoho incidentu)',d:'norm',m:`X ~ N(μ = ${mu}; σ² = ${sg}²)`,why:'Spojitá veličina kolísá symetricky kolem průměru a máte zadané μ a σ. Proto normální rozdělení. Výpočet vede přes převod na z a tabulku Φ.',q:Q[0],ans:Q[1],kind:Q[3]||'p',sol:Q[2],xl:'Excel: =NORM.S.DIST(z; 1) dá Φ(z); =NORM.DIST(x; μ; σ; 1) rovnou P(X ≤ x).'};}},
+var:{t:'VaR rezervního fondu',g:R=>{const c=R.pick(C),V=c.V,sg=R.pick([0.8,1,1.2,1.5,1.8,2]),u=sg/100*V*1000,k=R.pick([1.5,2,2.5]),L=Math.round(k*u/10)*10,sub=R.pick(['v99','v95','v10','pl']);
+ const s=`<b>${c.n}:</b> rezervní fond má hodnotu V = ${V} mil. Kč. Denní výnos fondu kolísá kolem nuly se směrodatnou odchylkou σ<sub>p</sub> = ${f(sg)} % a analytik předpokládá, že se chová podle Gaussovy křivky. Z je denní výnos fondu.`;
+ const base=`Typický denní pohyb σ<sub>p</sub>·V = ${f(sg/100)} · ${V} mil. = ${nf(u,0)} tis. Kč; `;
+ const Q={v99:['Jaký je <b>jednodenní VaR 99 %</b> fondu v tis. Kč?',2.3263*u,base+`VaR<sub>99</sub> = 2,3263 · ${nf(u,0)} = <b>${nf(2.3263*u,1)} tis. Kč</b>`,'n'],
+  v95:['Jaký je <b>jednodenní VaR 95 %</b> fondu v tis. Kč?',1.6449*u,base+`VaR<sub>95</sub> = 1,6449 · ${nf(u,0)} = <b>${nf(1.6449*u,1)} tis. Kč</b>`,'n'],
+  v10:['Jaký je <b>desetidenní VaR 99 %</b> fondu v tis. Kč?',2.3263*u*Math.sqrt(10),base+`VaR<sub>99</sub>(1 den) = ${nf(2.3263*u,1)}; VaR(10 dní) = VaR(1 den)·√10 = <b>${nf(2.3263*u*Math.sqrt(10),0)} tis. Kč</b>`,'n'],
+  pl:[`Jaká je pravděpodobnost, že fond za jeden den <b>ztratí víc než ${nf(L,0)} tis. Kč</b>?`,1-Phi(L/u),base+`z = ${nf(L,0)}/${nf(u,0)} = ${nf(L/u,2)}; P = 1 − Φ(${nf(L/u,2)}) = <b>${fp(1-Phi(L/u))}</b>`]}[sub];
+ return{s,v:'Z (denní výnos fondu)',d:'norm',m:`Z ~ N(0; σ<sub>p</sub>² = ${f(sg)}²)`,why:'Parametrický VaR předpokládá, že denní výnosy mají normální rozdělení se střední hodnotou 0 a směrodatnou odchylkou σ<sub>p</sub>. VaR je pak kvantil tohoto rozdělení. Historická data mívají těžší chvosty.',q:Q[0],ans:Q[1],kind:Q[3]||'p',sol:Q[2],xl:'Excel: =NORM.S.INV(0,99) = 2,3263; =NORM.S.DIST(z; 1) dá Φ(z).'};}},
+mon:{t:'Špatné měsíce v roce',g:R=>{const c=R.pick(C),l=R.pick([0.75,1,1.5,2]),p=1-Math.exp(-l)*(1+l),sub=R.pick(['y0','ge1','ge3','eq2']),y0=Math.pow(1-p,12);
+ const s=`<b>${c.n}:</b> ${c.inc} přicházejí v průměru λ = ${f(l)} za měsíc (Poissonovo rozdělení). „Špatný měsíc“ je měsíc se dvěma a více incidenty; měsíce jsou na sobě nezávislé. Y je počet špatných měsíců za rok.`;
+ const pp=`p = P(X ≥ 2) = 1 − e<sup>−${f(l)}</sup>(1 + ${f(l)}) = ${fp(p)}; `;
+ const Q={y0:['Jaká je pravděpodobnost, že za rok <b>nebude ani jeden</b> špatný měsíc?',y0,pp+`P(Y = 0) = (1 − p)<sup>12</sup> = <b>${fp(y0)}</b>`],
+  ge1:['Jaká je pravděpodobnost, že za rok bude <b>aspoň jeden</b> špatný měsíc?',1-y0,pp+`P(Y ≥ 1) = 1 − (1 − p)<sup>12</sup> = <b>${fp(1-y0)}</b>`],
+  ge3:['Jaká je pravděpodobnost, že za rok budou <b>aspoň tři</b> špatné měsíce?',1-bcdf(12,p,2),pp+`P(Y ≥ 3) = 1 − P(0) − P(1) − P(2) = 1 − ${fp(bcdf(12,p,2))} = <b>${fp(1-bcdf(12,p,2))}</b>`],
+  eq2:['Jaká je pravděpodobnost, že za rok budou <b>právě dva</b> špatné měsíce?',bpmf(12,p,2),pp+`P(Y = 2) = C(12, 2)·p²·(1 − p)<sup>10</sup> = 66 · ${fp(p)}² · ${fp(1-p)}<sup>10</sup> = <b>${fp(bpmf(12,p,2))}</b>`]}[sub];
+ return{s,v:'Y (počet špatných měsíců z 12)',d:'bin',m:`Y ~ Bi(n = 12; p = ${fp(p)})`,why:'Pozor na past: Y nepočítá incidenty, ale špatné měsíce. Je to 12 nezávislých pokusů (měsíců) a každý je špatný se stejnou pravděpodobností p. Proto binomické rozdělení; Poisson slouží jen k výpočtu p.',q:Q[0],ans:Q[1],kind:'p',sol:Q[2],xl:'Excel: p = 1-POISSON.DIST(1; λ; 1); pak BINOM.DIST(k; 12; p; 0/1).'};}},
+tree:{t:'Strom poruch',g:R=>{const c=R.pick(C),q1=1-Math.exp(-c.lam*c.t),[n2,q2]=c.e2,[n3,q3]=c.e3,[n4,q4]=c.e4,q5=1-(1-q1)*(1-q2)*(1-q3),sub=R.pick(['qa','qa','q5']);
+ const s=`<b>${c.n}:</b> vrcholová událost „${c.top}“ nastane, když nastane E5 a zároveň selže bariéra E4 (${n4}, Q4 = ${f(q4)}). E5 nastane, když nastane aspoň jedna z událostí E1 (${c.e1}), E2 (${n2}, Q2 = ${f(q2)}), E3 (${n3}, Q3 = ${f(q3)}). Pro E1 víte jen, že intenzita poruch ${c.el} je konstantní, λ = ${f(c.lam)} h<sup>−1</sup>, a sledovaná doba je t = ${c.t} h. Události jsou nezávislé.`;
+ const sq1=`Q1 = F(${c.t}) = 1 − e<sup>−${nf(c.lam*c.t,3)}</sup> = ${fp(q1)}; Q5 = 1 − (1 − Q1)(1 − ${f(q2)})(1 − ${f(q3)}) = ${fp(q5)}`;
+ const Q={qa:['Jaká je pravděpodobnost <b>vrcholové události Q_A</b>?',q5*q4,sq1+`; Q_A = Q5 · Q4 = ${fp(q5)} · ${f(q4)} = <b>${fp(q5*q4)}</b>`],
+  q5:['Jaká je pravděpodobnost <b>mezilehlé události Q5</b> (hradlo NEBO)?',q5,sq1.replace(/= ([\d,]+)$/,'= <b>$1</b>')]}[sub];
+ return{s,v:'T (doba do poruchy, ze které počítáte Q1)',d:'exp',m:`T ~ Ex(λ = ${f(c.lam)} h<sup>−1</sup>), Q1 = F(${c.t})`,why:'Q1 je pravděpodobnost, že klíčový prvek selže do času t. Doba do poruchy s konstantní intenzitou má exponenciální rozdělení, takže Q1 = F(t). Ostatní Q se berou z karty a skládají přes hradla NEBO a A.',q:Q[0],ans:Q[1],kind:'p',sol:Q[2],xl:'Hradlo NEBO: 1 − součin (1 − Qi); hradlo A: součin Qi.'};}}
+};
+const KEYS=Object.keys(G);
+
+function parse(s,kind){s=String(s||'').replace(/[\s  ]/g,'').replace(/[−–]/g,'-');const pc=/%/.test(s);s=s.replace(/[^\d,.\-+\/eE]/g,'').replace(/[eE]$/,'').replace(',','.');if(!s)return null;
+ let v;if(s.includes('/')){const q=s.split('/');if(q.length!==2)return null;v=parseFloat(q[0])/parseFloat(q[1]);}else{if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s))return null;v=parseFloat(s);}
+ if(!isFinite(v))return null;if(kind==='p'&&(pc||(v>1&&v<=100)))v/=100;return v;}
+const tol=(a,k)=>k==='p'?Math.max(5e-4,0.02*Math.abs(a)):Math.max(0.01,0.015*Math.abs(a));
+function judge(it,raw){const v=parse(raw,it.kind);if(v===null)return{st:'bad'};const t=tol(it.ans,it.kind);
+ if(Math.abs(v-it.ans)<=t)return{st:'ok'};
+ for(const a of it.alts||[])if(Math.abs(v-a.v)<=tol(a.v,it.kind))return{st:'ok',msg:a.msg};
+ if(it.kind==='p'&&Math.abs(1-v-it.ans)<=t)return{st:'no',msg:'Tohle je doplněk 1 − P. Zkontroluj, na co se příklad ptá.'};return{st:'no'};}
+const distOk=(it,k)=>k===it.d||(it.dAlt||[]).includes(k);
+const solHtml=it=>`<b>Řešení.</b> ${it.m}. ${it.sol}.<div class="xl">${it.xl}</div>`;
+function optBtns(box,onPick){box.innerHTML='';const b={};for(const k in D){b[k]=document.createElement('button');b[k].type='button';b[k].className='opt';b[k].innerHTML=ICON[k]+'<span>'+D[k]+'</span>';b[k].onclick=()=>onPick(k);box.append(b[k]);}return b;}
+function markOpts(b,it,k){for(const x in b){b[x].disabled=true;b[x].classList.remove('sel');}b[it.d].classList.add('correct');if(k&&!distOk(it,k))b[k].classList.add('wrong');else if(k&&k!==it.d)b[k].classList.add('correct');}
+
+/* ---------- Trenažér ---------- */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let st=store.get('rr2.tr.skore',{ok:0,n:0,c:0});if(!Number.isInteger(st.c))st={ok:0,n:0,c:0};
+const flt=$('flt');flt.innerHTML='<option value="">Všechny typy (náhodně)</option>'+KEYS.map(k=>`<option value="${k}">${G[k].t}</option>`).join('');
+flt.value=store.get('rr2.tr.typ','');flt.onchange=()=>{store.set('rr2.tr.typ',flt.value);next();};
+let it=null,ans=false,done=false,peek=false,tb={};
+const showSc=()=>{$('tr-sc').textContent=`Rozpoznáno správně: ${st.ok} z ${st.n} · spočítáno bez nápovědy: ${st.c}`;};
+function next(){const key=flt.value||KEYS[Math.floor(Math.random()*KEYS.length)];const R=mkR(Math.floor(Math.random()*1e9));it=G[key].g(R);it.t=G[key].t;ans=done=peek=false;
+ $('tr-k').textContent=it.t;$('tr-s').innerHTML=it.s;$('tr-st1').innerHTML=`1. Jaké rozdělení má ${it.v}?`;
+ tb=optBtns($('tr-o'),pick);$('tr-fb').textContent='';$('tr-fb').className='fb';$('tr-why').hidden=true;$('tr-calc').hidden=true;
+ $('tr-in').value='';$('tr-cfb').textContent='';$('tr-cfb').className='fb';$('tr-sol').hidden=true;$('tr-solb').textContent='Zobrazit řešení';}
+function pick(k){if(ans)return;ans=true;const ok=distOk(it,k);st.n++;if(ok)st.ok++;store.set('rr2.tr.skore',st);showSc();markOpts(tb,it,k);
+ $('tr-fb').textContent=ok?(k===it.d?'✓ Správně':'✓ Uznáno, ale přesnější je '+D[it.d].toLowerCase()+' rozdělení'):'✗ Vedle, správně je '+D[it.d].toLowerCase()+' rozdělení';$('tr-fb').className='fb '+(ok?'ok':'no');
+ $('tr-why').innerHTML=it.why;$('tr-why').hidden=false;$('tr-m').innerHTML=it.m;$('tr-q').innerHTML='2. '+it.q;$('tr-sol').innerHTML=solHtml(it);$('tr-calc').hidden=false;
+ if(!matchMedia('(pointer:coarse)').matches)$('tr-in').focus();}
+function check(){if(!it||done)return;const r=judge(it,$('tr-in').value),fb=$('tr-cfb');
+ if(r.st==='bad'){fb.textContent='Zadej číslo: 0,1729, 17,3 % nebo zlomek.';fb.className='fb';return;}
+ if(r.st==='ok'){done=true;if(!peek){st.c++;store.set('rr2.tr.skore',st);showSc();}$('tr-sol').hidden=false;$('tr-solb').textContent='Skrýt řešení';}
+ fb.innerHTML=r.st==='ok'?(r.msg||(peek?'✓ Správně (řešení už bylo zobrazeno).':'✓ Správně!')):'✗ Zatím ne. '+(r.msg||'Zkus to znovu nebo si zobraz řešení.');fb.className='fb '+(r.st==='ok'?'ok':'no');}
+$('tr-chk').onclick=check;$('tr-in').onkeydown=e=>{if(e.key==='Enter')check();};
+$('tr-solb').onclick=()=>{const s=$('tr-sol'),v=!s.hidden;s.hidden=v;$('tr-solb').textContent=v?'Zobrazit řešení':'Skrýt řešení';if(!v&&!done)peek=true;};
+$('tr-next').onclick=next;$('tr-rst').onclick=()=>{st={ok:0,n:0,c:0};store.set('rr2.tr.skore',st);showSc();};
+showSc();next();
+
+/* ---------- Test ---------- */
+let items=[],evald=false;
+function build(seed){const R=mkR(seed);const ks=KEYS.slice();for(let i=ks.length-1;i>0;i--){const j=Math.floor(R.r()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]];}
+ items=ks.slice(0,8).map(k=>{const x=G[k].g(R);x.t=G[k].t;x.pick=null;return x;});evald=false;$('seed').value=seed;$('te-res').hidden=true;$('te-eval').disabled=false;
+ const L=$('te-list');L.innerHTML='';
+ items.forEach((x,i)=>{const d=document.createElement('div');d.className='item';
+  d.innerHTML=`<span class="pts" id="p${i}"></span><h3>${i+1}. ${x.t}</h3><div class="ctx">${x.s}</div><div class="step">a) Jaké rozdělení má ${x.v}?</div><div class="opts" id="o${i}"></div><div class="step">b) ${x.q}</div><div class="row"><input type="text" id="i${i}" autocomplete="off" placeholder="tvůj výsledek" aria-label="Výsledek příkladu ${i+1}"></div><div class="fb" id="f${i}"></div><div class="sol" id="s${i}" hidden></div>`;
+  L.append(d);x.b=optBtns(d.querySelector('#o'+i),k=>{if(evald)return;x.pick=k;for(const y in x.b)x.b[y].classList.toggle('sel',y===k);});});}
+function evaluate(){if(evald)return;evald=true;let tot=0;
+ items.forEach((x,i)=>{const dOk=x.pick&&distOk(x,x.pick),r=judge(x,$('i'+i).value),cOk=r.st==='ok';const p=(dOk?1:0)+(cOk?1:0);tot+=p;
+  markOpts(x.b,x,x.pick);$('i'+i).disabled=true;$('p'+i).textContent=p+' / 2 b';$('p'+i).style.color=p===2?'var(--ok)':p===0?'var(--coral)':'var(--ink)';
+  const fb=$('f'+i);fb.innerHTML=(dOk?'✓ rozdělení':'✗ rozdělení: '+D[x.d].toLowerCase())+' · '+(cOk?'✓ výpočet':'✗ výpočet'+(r.st==='bad'?' (chybí číslo)':''))+(r.msg?' · '+r.msg:'');fb.className='fb '+(p===2?'ok':'no');
+  $('s'+i).innerHTML=`<b>Proč.</b> ${x.why}<br>`+solHtml(x);$('s'+i).hidden=false;});
+ const pct=tot/16,zn=pct>=0.9?'A':pct>=0.8?'B':pct>=0.7?'C':pct>=0.6?'D':pct>=0.5?'E':'F';
+ const res=$('te-res');res.innerHTML=`<div class="sum">${tot} / 16 bodů</div><div>${nf(pct*100,0)} %, orientačně známka ${zn} (A od 90 %, E od 50 %). Řešení je pod každým příkladem.</div>`;res.hidden=false;$('te-eval').disabled=true;res.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});}
+$('te-eval').onclick=evaluate;
+$('te-key').onclick=()=>{const on=$('te-key').dataset.on!=='1';$('te-key').dataset.on=on?'1':'0';$('te-key').textContent=on?'Skrýt klíč':'Zobrazit klíč řešení';
+ items.forEach((x,i)=>{if(evald)return;const s=$('s'+i);s.innerHTML=`<b>Klíč:</b> ${D[x.d]} rozdělení. `+solHtml(x);s.hidden=!on;});};
+$('te-new').onclick=()=>build(1000+Math.floor(Math.random()*9000));
+$('te-load').onclick=()=>{const v=parseInt($('seed').value,10);if(v>0)build(v);};
+$('seed').onkeydown=e=>{if(e.key==='Enter')$('te-load').click();};
+build(1000+Math.floor(Math.random()*9000));
+
+/* ---------- Přepínání ---------- */
+function route(){const t=location.hash==='#test';$('v-tr').hidden=t;$('v-te').hidden=!t;$('t-tr').classList.toggle('on',!t);$('t-te').classList.toggle('on',t);}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
